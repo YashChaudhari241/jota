@@ -1,0 +1,156 @@
+# ─────────────────────────────────────────────
+# Job Finder Configuration
+# ─────────────────────────────────────────────
+
+# Roles in PRIORITY ORDER (lower number = higher priority).
+# Add as many roles as you want — no limit.
+# Keywords are matched case-insensitively against the job title.
+roles:
+  - name: "Cloud/DevOps Intern"
+    priority: 1
+
+  - name: "SWE Intern"
+    priority: 2
+
+  - name: "AI/ML Intern"
+    priority: 3
+
+position_type: intern      # intern or full-time
+season: "Summer 2026"
+
+# ─────────────────────────────────────────────
+# Recency settings
+# ─────────────────────────────────────────────
+recency:
+  prefer_within_days: 14       # jobs newer than this get a recency boost
+  deprioritize_after_days: 45  # jobs older than this are flagged as stale
+
+# ─────────────────────────────────────────────
+# Location priorities
+# ─────────────────────────────────────────────
+locations:
+  priority_1:
+    - "San Francisco"
+    - "SF Bay Area"
+    - "Bay Area"
+    - "San Jose"
+    - "Los Angeles"
+    - "Sunnyvale"
+    - "Santa Clara"
+    - "Mountain View"
+    - "Palo Alto"
+    - "Menlo Park"
+    - "Redwood City"
+    - "San Mateo"
+    - "San Diego"
+    - "Cupertino"
+    - "Fremont"
+    - ", CA"
+    - "California"
+    - "Remote"        # Remote counts as P1 — work from anywhere
+
+  priority_2:
+    - "Seattle"
+    - ", WA"
+    - "New York"
+    - "NYC"
+    - "New York City"
+    - ", NY"
+    - "Boston"
+    - "Cambridge"
+    - ", MA"
+    - "Chicago"
+    - ", IL"
+    - "Tampa"
+    - "Orlando"
+    - "Miami"
+    - "Jacksonville"
+    - "Fort Lauderdale"
+    - ", FL"
+    - "Austin"
+    - ", TX"
+
+# ─────────────────────────────────────────────
+# User profile — used by AI for profile_match scoring
+# ─────────────────────────────────────────────
+profile:
+  background: >
+    Computer Science student. Edit this section to describe your background.
+  strengths:
+    - Python, Go, Java
+    - Cloud infrastructure (AWS, GCP, Azure)
+    - Linux, Docker, Kubernetes
+    - CI/CD pipelines
+    - Database systems
+  interests:
+    - Cloud/DevOps/Platform engineering
+    - Backend systems
+    - AI/ML infrastructure
+  experience_level: "Junior / early career"
+  avoid:
+    - Purely frontend roles
+
+# ─────────────────────────────────────────────
+# Scoring weights (must sum to 1.0)
+# ─────────────────────────────────────────────
+scoring:
+  weights:
+    recency:       0.30   # how recently posted (highest weight — fresh = less competition)
+    role_match:    0.25   # how well the role fits your configured role preferences
+    company:       0.20   # company quality / prestige / reputation
+    profile_match: 0.15   # AI assessment of fit against your profile
+    location:      0.10   # location priority (P1 CA/Remote > P2 Seattle/NYC/FL)
+
+  # Output only the top N jobs in the Excel (keeps the sheet useful)
+  top_n: 150
+
+# ─────────────────────────────────────────────
+# AI analysis settings
+# ─────────────────────────────────────────────
+ai:
+  # Primary: claude_cli | gemini | local_llm
+  # Override on command line: --ai claude_cli / --ai gemini / --ai local_llm
+  primary: claude_cli
+  fallback: gemini
+
+  # Gemini settings (only needed if primary/fallback = gemini)
+  # Set via environment variable: export GEMINI_API_KEY=your_key
+  # Or paste your free AI Studio key here (https://aistudio.google.com/)
+  gemini_api_key: ""
+  gemini_model: "gemini-2.0-flash"  # free tier: 1500 req/day. gemini-2.5-flash is only 20/day.
+  # Set via environment variable: export OPENROUTER_API_KEY=your_key
+  # Or paste your key here (https://openrouter.ai/)
+  openrouter_api_key: ""
+  openrouter_model: "qwen/qwen3.6-plus:free"
+  # Local LLM settings (only needed if primary/fallback = local_llm)
+  # Assumes an OpenAI-compatible server on localhost (e.g. llama.cpp, Ollama, LM Studio)
+  local_llm_endpoint: "http://localhost:5000/v1/chat/completions"
+  local_llm_model: "gemma"     # model name sent in the request body
+
+  batch_size: 20                # jobs per AI call (keep ≤ 25 to stay within context)
+  openrouter_batch_size: 18
+# ─────────────────────────────────────────────
+# Job description scraping
+# ─────────────────────────────────────────────
+scraping:
+  # Only scrape jobs posted within this many days (keeps it fast and relevant)
+  # Override on the command line: --scrape-days 7
+  threshold_days: 15
+
+  # Max characters of description to store (used for tech_stack extraction).
+  # AI prompt only uses 900 chars regardless, so increase this freely.
+  description_max_chars: 6000
+
+  # Seconds to wait between requests (be polite)
+  request_delay: 0.5
+
+  # Per-URL cache TTL in hours (avoids re-scraping same posting)
+  cache_ttl_hours: 24
+
+# ─────────────────────────────────────────────
+# Output settings
+# ─────────────────────────────────────────────
+output:
+  directory: output
+  cache_directory: cache
+  cache_max_age_hours: 6        # re-fetch sources older than this (per run)

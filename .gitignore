@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Output & cache (runtime data, not for version control)
+output/
+cache/
+
+# Environment / secrets
+.env
+*.env
+
+# Claude Code
+.claude/
+
+# OS
+.DS_Store
